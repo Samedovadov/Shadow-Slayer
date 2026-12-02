@@ -947,6 +947,7 @@ GameObject:
   m_Component:
   - component: {fileID: 908726265}
   - component: {fileID: 908726267}
+  - component: {fileID: 908726268}
   - component: {fileID: 908726266}
   m_Layer: 5
   m_Name: VictoryText
@@ -955,6 +956,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &908726268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908726264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba0f91d7f3346c3a45f88ac86e7537a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::VictorySparks
 --- !u!224 &908726265
 RectTransform:
   m_ObjectHideFlags: 0

@@ -49,6 +49,7 @@ public class BossHealth : MonoBehaviour
             bossHPBar.value = currentHealth;
         }
 
+        CameraFollow.PlayStrongHit();
         Debug.Log("Boss HP: " + currentHealth);
 
         if (currentHealth <= 0)

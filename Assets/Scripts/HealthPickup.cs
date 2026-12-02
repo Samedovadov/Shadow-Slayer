@@ -6,6 +6,8 @@ public class HealthPickup : MonoBehaviour
     [Header("Item Data")]
     public ItemData itemData;
 
+    [SerializeField] private ParticleSystem pickupBurstPrefab;
+
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player"))
@@ -29,10 +31,13 @@ public class HealthPickup : MonoBehaviour
         if (player == null)
             return;
 
-        if (player.hp < 3)
-        {
-            player.Heal(itemData.amount);
-            Destroy(gameObject);
-        }
+        int previousHealth = player.HP;
+        player.Heal(itemData.amount);
+
+        if (player.HP <= previousHealth)
+            return;
+
+        PickupBurst.Play(pickupBurstPrefab, this, new Color32(255, 105, 140, 255));
+        Destroy(gameObject);
     }
 }

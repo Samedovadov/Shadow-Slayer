@@ -1572,7 +1572,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -2140,6 +2140,7 @@ GameObject:
   - component: {fileID: 828905237}
   - component: {fileID: 828905236}
   - component: {fileID: 828905240}
+  - component: {fileID: 2100000004}
   - component: {fileID: 828905241}
   - component: {fileID: 828905242}
   - component: {fileID: 828905243}
@@ -2313,6 +2314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba727643f8c4c9545a6585a2a8925fdb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  landingDustPrefab: {fileID: 3252302141472841271, guid: 15c5417d52cd4586a8f50b60343d9cf6, type: 3}
   playerData: {fileID: 11400000, guid: 49104c10409389b4fa195e0b64454e5a, type: 2}
   levelData: {fileID: 11400000, guid: 191240b0bc1311942b680148e379e4ea, type: 2}
   speed: 7
@@ -5633,6 +5635,62 @@ Transform:
   - {fileID: 1667108716}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2100000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2100000002}
+  - component: {fileID: 2100000003}
+  m_Layer: 0
+  m_Name: Gameplay Post Processing
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &2100000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &2100000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 5359ceb6a62f4a40a266fcddb1a06bcd, type: 2}
+--- !u!114 &2100000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828905235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 136d9886c5414069ae3482f691d96c03, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FrameRateDisplay
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -5647,3 +5705,4 @@ SceneRoots:
   - {fileID: 1798670295}
   - {fileID: 2039807547}
   - {fileID: 371827173}
+  - {fileID: 2100000002}

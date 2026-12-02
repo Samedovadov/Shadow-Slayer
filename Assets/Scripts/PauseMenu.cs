@@ -22,6 +22,7 @@ public class PauseMenu : MonoBehaviour
             pausedSnapshot.TransitionTo(0f);
         }
 
+        CameraFollow.CancelStrongHit();
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
     }
@@ -46,6 +47,7 @@ public class PauseMenu : MonoBehaviour
 
     private void RestoreNormalAudio()
     {
+        CameraFollow.CancelStrongHit();
         Time.timeScale = 1f;
 
         if (normalSnapshot != null)

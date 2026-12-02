@@ -17,6 +17,7 @@ public class PlayerMovement : MonoBehaviour
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
     public LayerMask groundLayer;
+    [SerializeField] private ParticleSystem landingDustPrefab;
 
     [Header("Combat")]
     public Transform attackPoint;
@@ -41,6 +42,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector2 move;
     private bool grounded;
+    private bool wasFalling;
     private float nextAttackTime;
 
     void Awake()
@@ -85,6 +87,12 @@ public class PlayerMovement : MonoBehaviour
             groundLayer
         );
 
+        if (grounded && wasFalling)
+        {
+            PlayLandingDust();
+            wasFalling = false;
+        }
+
         animator.SetFloat("Speed", Mathf.Abs(move.x));
         animator.SetBool("Grounded", grounded);
         animator.SetFloat("YSpeed", rb.linearVelocity.y);
@@ -106,8 +114,35 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    private void PlayLandingDust()
+    {
+        if (landingDustPrefab == null)
+            return;
+
+        ParticleSystem dust = Instantiate(landingDustPrefab, groundCheck.position, Quaternion.identity);
+        var renderer = dust.GetComponent<ParticleSystemRenderer>();
+        renderer.sortingLayerID = spriteRenderer.sortingLayerID;
+        renderer.sortingOrder = spriteRenderer.sortingOrder + 1;
+
+        for (int i = -3; i <= 3; i++)
+        {
+            float size = Random.Range(0.1f, 0.18f);
+            dust.Emit(new ParticleSystem.EmitParams
+            {
+                position = new Vector3(i * 0.045f, 0.04f, 0f),
+                velocity = new Vector3(i * 0.56f, Random.Range(0.3f, 0.85f), 0f),
+                startSize3D = new Vector3(size, size * 0.75f, size),
+                startLifetime = Random.Range(0.18f, 0.28f),
+                startColor = new Color32(196, 179, 155, 225)
+            }, 1);
+        }
+    }
+
     void FixedUpdate()
     {
+        if (!grounded && rb.linearVelocity.y < -0.5f)
+            wasFalling = true;
+
         rb.linearVelocity = new Vector2(
             move.x * speed,
             rb.linearVelocity.y
@@ -149,11 +184,9 @@ public class PlayerMovement : MonoBehaviour
         {
             SoundEffects.PlayVaried(swordSound, audioSource.volume);
         }
-
-        DealDamage();
     }
 
-    void DealDamage()
+    public void DealDamage()
     {
         if (attackPoint == null)
             return;
@@ -172,7 +205,11 @@ public class PlayerMovement : MonoBehaviour
 
             if (skeleton != null)
             {
-                skeleton.TakeDamage(attackDamage);
+                skeleton.TakeDamage(
+                    attackDamage,
+                    enemy.ClosestPoint(attackPoint.position),
+                    attackPoint.position - transform.position
+                );
             }
 
             BossHealth boss =

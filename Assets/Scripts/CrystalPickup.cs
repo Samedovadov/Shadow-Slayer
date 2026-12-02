@@ -9,6 +9,8 @@ public class CrystalPickup : MonoBehaviour
     [Header("Audio")]
     public AudioClip pickupSound;
 
+    [SerializeField] private ParticleSystem pickupBurstPrefab;
+
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player"))
@@ -39,6 +41,7 @@ public class CrystalPickup : MonoBehaviour
 
         SoundEffects.PlayVaried(pickupSound);
 
+        PickupBurst.Play(pickupBurstPrefab, this, new Color32(85, 240, 135, 255));
         Destroy(gameObject);
     }
 }
