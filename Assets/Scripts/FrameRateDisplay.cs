@@ -2,7 +2,6 @@ using UnityEngine;
 
 public sealed class FrameRateDisplay : MonoBehaviour
 {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
     private const float SampleInterval = 0.5f;
 
     private int frameCount;
@@ -43,13 +42,12 @@ public sealed class FrameRateDisplay : MonoBehaviour
         }
 
         Rect safe = Screen.safeArea;
-        int size = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.041f), 14, 64);
+        int size = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(safe.width, safe.height) * 0.028f), 14, 64);
         labelStyle.fontSize = size;
         float width = size * 5.4f;
         float margin = size * 0.45f;
         var rect = new Rect(safe.center.x - width * 0.5f,
-            Screen.height - safe.yMax + margin, width, size * 1.6f);
+            Screen.height - safe.yMax + Mathf.Min(safe.width, safe.height) * 0.09f + margin, width, size * 1.6f);
         GUI.Box(rect, label, labelStyle);
     }
-#endif
 }

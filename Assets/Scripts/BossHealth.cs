@@ -15,6 +15,8 @@ public class BossHealth : MonoBehaviour
     private Collider2D bossCollider;
     private bool isDead = false;
 
+    public bool IsSecondPhase => currentHealth > 0 && currentHealth <= maxHealth / 2;
+
     public bool IsDead
     {
         get { return isDead; }
@@ -87,21 +89,9 @@ public class BossHealth : MonoBehaviour
     {
         yield return new WaitForSeconds(1.2f);
 
-        SaveData data = SaveSystem.Load();
-
-        if (!data.completedLevels.Contains(3))
-        {
-            data.completedLevels.Add(3);
-        }
-
-        data.highestUnlockedLevel = Mathf.Max(
-            data.highestUnlockedLevel, 4
-        );
-
-        SaveSystem.Save(data);
-
         if (Application.CanStreamedLevelBeLoaded("WinScene"))
         {
+            SaveSystem.ResetProgress();
             Debug.Log("Loading WinScene");
             SceneManager.LoadScene("WinScene");
         }

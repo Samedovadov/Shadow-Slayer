@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -25,6 +26,7 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask enemyLayer;
     public float attackCooldown = 0.8f;
     public int attackDamage = 1;
+    [SerializeField] private ParticleSystem projectileCutBurstPrefab;
 
     [Header("Collectibles")]
     public TMP_Text crystalText;
@@ -33,24 +35,42 @@ public class PlayerMovement : MonoBehaviour
     public AudioClip swordSound;
 
     private int crystals = 0;
+    private int crystalGoal;
     public int Crystals => crystals;
+    public event System.Action<int> CrystalsChanged;
 
     private Rigidbody2D rb;
+    private Collider2D bodyCollider;
+    private readonly RaycastHit2D[] groundHits = new RaycastHit2D[1];
     private Animator animator;
     private SpriteRenderer spriteRenderer;
     private AudioSource audioSource;
 
     private Vector2 move;
+    private bool controlsLocked;
     private bool grounded;
     private bool wasFalling;
+    private float lastGroundedAt = float.NegativeInfinity;
+    private float jumpBufferedUntil = float.NegativeInfinity;
     private float nextAttackTime;
+    private float projectileCutUntil = float.NegativeInfinity;
+    private readonly List<Collider2D> projectileHits = new(8);
+    private ContactFilter2D projectileFilter;
+
+    private const float ProjectileCutWindow = 0.16f;
+    private const float ProjectileCutReach = 0.18f;
+    private const float CoyoteTime = 0.10f;
+    private const float JumpBufferTime = 0.12f;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        bodyCollider = GetComponent<Collider2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         audioSource = GetComponent<AudioSource>();
+        projectileFilter = new ContactFilter2D { useTriggers = true };
+        projectileFilter.SetLayerMask(LayerMask.GetMask("Default"));
 
         if (playerData != null)
         {
@@ -81,23 +101,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        grounded = Physics2D.OverlapCircle(
-            groundCheck.position,
-            groundCheckRadius,
-            groundLayer
-        );
-
-        if (grounded && wasFalling)
-        {
-            PlayLandingDust();
-            wasFalling = false;
-        }
-
-        animator.SetFloat("Speed", Mathf.Abs(move.x));
+        animator.SetFloat("Speed", controlsLocked ? 0f : Mathf.Abs(move.x));
         animator.SetBool("Grounded", grounded);
         animator.SetFloat("YSpeed", rb.linearVelocity.y);
 
-        if (Mathf.Abs(move.x) > 0.1f)
+        if (!controlsLocked && Mathf.Abs(move.x) > 0.1f)
         {
             bool facingRight = move.x > 0f;
             spriteRenderer.flipX = !facingRight;
@@ -112,6 +120,20 @@ public class PlayerMovement : MonoBehaviour
                 attackPoint.localPosition = pos;
             }
         }
+    }
+
+    private bool HasGroundSupport()
+    {
+        Bounds body = bodyCollider.bounds;
+        float probeDepth = Mathf.Min(groundCheckRadius, 0.06f);
+        Vector2 origin = new Vector2(body.center.x, body.min.y + probeDepth);
+        Vector2 size = new Vector2(body.size.x, probeDepth);
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(groundLayer);
+        filter.SetNormalAngle(45f, 135f);
+
+        return Physics2D.BoxCast(origin, size, 0f, Vector2.down, filter, groundHits, probeDepth) > 0;
     }
 
     private void PlayLandingDust()
@@ -140,13 +162,47 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!grounded && rb.linearVelocity.y < -0.5f)
-            wasFalling = true;
+        if (attackPoint != null && Time.time <= projectileCutUntil)
+            CutProjectiles();
 
-        rb.linearVelocity = new Vector2(
-            move.x * speed,
-            rb.linearVelocity.y
-        );
+        float now = Time.time;
+        Vector2 velocity = rb.linearVelocity;
+        grounded = velocity.y <= 0f && HasGroundSupport();
+        if (grounded)
+        {
+            lastGroundedAt = now;
+            if (wasFalling)
+            {
+                PlayLandingDust();
+                wasFalling = false;
+            }
+        }
+        else if (velocity.y < -0.5f)
+        {
+            wasFalling = true;
+        }
+
+        if (now <= jumpBufferedUntil && now - lastGroundedAt <= CoyoteTime)
+        {
+            jumpBufferedUntil = float.NegativeInfinity;
+            lastGroundedAt = float.NegativeInfinity;
+            grounded = false;
+            velocity.y = jumpForce;
+            SoundEffects.Play(SoundEffects.Cue.Jump);
+        }
+
+        velocity.x = controlsLocked ? 0f : move.x * speed;
+        rb.linearVelocity = velocity;
+    }
+
+    public void SetControlsLocked(bool locked)
+    {
+        controlsLocked = locked;
+        if (locked)
+        {
+            jumpBufferedUntil = float.NegativeInfinity;
+            projectileCutUntil = float.NegativeInfinity;
+        }
     }
 
     public void OnMove(InputValue value)
@@ -154,23 +210,15 @@ public class PlayerMovement : MonoBehaviour
         move = value.Get<Vector2>();
     }
 
-    public void OnJump()
+    public void OnJump(InputValue value)
     {
-        if (grounded)
-        {
-            rb.linearVelocity = new Vector2(
-                rb.linearVelocity.x,
-                jumpForce
-            );
-
-            grounded = false;
-            SoundEffects.Play(SoundEffects.Cue.Jump);
-        }
+        if (!controlsLocked && value.isPressed && Time.timeScale > 0f)
+            jumpBufferedUntil = Time.time + JumpBufferTime;
     }
 
     public void OnFire(InputValue value)
     {
-        if (!value.isPressed)
+        if (controlsLocked || !value.isPressed)
             return;
 
         if (Time.time < nextAttackTime)
@@ -188,8 +236,11 @@ public class PlayerMovement : MonoBehaviour
 
     public void DealDamage()
     {
-        if (attackPoint == null)
+        if (controlsLocked || attackPoint == null)
             return;
+
+        projectileCutUntil = Time.time + ProjectileCutWindow;
+        CutProjectiles();
 
         Collider2D[] enemies =
             Physics2D.OverlapCircleAll(
@@ -222,16 +273,48 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    private void CutProjectiles()
+    {
+        Physics2D.OverlapCircle(
+            attackPoint.position, attackRadius + ProjectileCutReach,
+            projectileFilter, projectileHits
+        );
+
+        foreach (Collider2D hit in projectileHits)
+        {
+            if (hit == null)
+                continue;
+
+            Vector3 position = hit.bounds.center;
+            bool cut = hit.GetComponentInParent<BossProjectails>() is BossProjectails bossFireball
+                ? bossFireball.TryCut()
+                : hit.GetComponentInParent<WizardProjectile>() is WizardProjectile wizardFireball &&
+                  wizardFireball.TryCut();
+
+            if (cut)
+            {
+                PickupBurst.Play(projectileCutBurstPrefab, position, spriteRenderer, new Color32(255, 174, 76, 255));
+                SoundEffects.Play(SoundEffects.Cue.ProjectileCut);
+            }
+        }
+    }
+
     public void CollectCrystal()
     {
-        crystals++;
-        UpdateCrystalUI();
+        SetCrystals(crystals + 1);
         SavePlayerData();
     }
 
     public void SetCrystals(int amount)
     {
         crystals = Mathf.Max(0, amount);
+        UpdateCrystalUI();
+        CrystalsChanged?.Invoke(crystals);
+    }
+
+    public void SetCrystalGoal(int target)
+    {
+        crystalGoal = Mathf.Max(0, target);
         UpdateCrystalUI();
     }
 
@@ -244,10 +327,15 @@ public class PlayerMovement : MonoBehaviour
 
     void UpdateCrystalUI()
     {
-        if (crystalText != null)
-        {
-            crystalText.text = "Crystals: " + crystals;
-        }
+        if (crystalText == null)
+            return;
+
+        if (crystalGoal == 0)
+            crystalText.text = crystals.ToString();
+        else if (crystals >= crystalGoal)
+            crystalText.text = $"<color=#9CFFD0>{crystalGoal}/{crystalGoal}  <size=66%>{GameLanguage.Translate("EXIT OPEN")}</size></color>";
+        else
+            crystalText.text = $"{crystals}/{crystalGoal}";
     }
 
     void OnDrawGizmosSelected()

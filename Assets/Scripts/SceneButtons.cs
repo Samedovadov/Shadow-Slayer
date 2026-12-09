@@ -11,23 +11,24 @@ public class SceneButtons : MonoBehaviour
     {
         SaveData data = SaveSystem.Load();
 
-        int level = 1;
-
-        if (data.completedLevels.Contains(1))
-            level = 2;
-
-        if (data.completedLevels.Contains(2))
-            level = 3;
-
         if (data.completedLevels.Contains(3))
-            level = 1;
+        {
+            SaveSystem.ResetProgress();
+            SceneManager.LoadScene("Level1");
+            return;
+        }
+
+        string scene = !data.completedLevels.Contains(1) ? "Level1"
+            : !data.completedLevels.Contains(4) ? "CombatTrial"
+            : !data.completedLevels.Contains(2) ? "Level2"
+            : "Level3";
 
         Debug.Log("Completed levels: " +
             string.Join(", ", data.completedLevels));
 
-        Debug.Log("Loading level: " + level);
+        Debug.Log("Loading level: " + scene);
 
-        SceneManager.LoadScene("Level" + level);
+        SceneManager.LoadScene(scene);
     }
 
     public void OpenResetConfirmation()
@@ -44,23 +45,7 @@ public class SceneButtons : MonoBehaviour
 
     public void ConfirmReset()
     {
-        SaveData oldData = SaveSystem.Load();
-
-        float music = oldData.musicVolume;
-        float sfx = oldData.sfxVolume;
-        bool mute = oldData.muteAll;
-
         SaveSystem.ResetProgress();
-
-        SaveData newData = new SaveData();
-
-        newData.musicVolume = music;
-        newData.sfxVolume = sfx;
-        newData.muteAll = mute;
-
-        SaveSystem.Save(newData);
-
-        Debug.Log("Progress reset. Audio settings preserved.");
 
         SceneManager.LoadScene("MainMenu");
     }

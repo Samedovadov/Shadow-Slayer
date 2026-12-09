@@ -20,3 +20,11 @@
 - Used AI assistance to implement the visual effects and chose distinct death effects for the skeleton, wizard and charger.
 - During playtesting, I noticed the hit effect fired on button press. We moved damage and the effect to an animation event so they line up with the sword swing.
 - I tested the Android build in BlueStacks and captured the FPS counter and Unity Profiler during gameplay.
+
+## Assignment 14–15 - Release Sprint
+
+**2026-12-09**
+- Added English, Russian and Kazakh UI text, including combat trial instructions and portal messages.
+- Stored the selected language as a device preference so resetting a run keeps the menu language.
+- Verified the source font includes the required Kazakh glyphs and configured it as a TextMesh Pro fallback.
+- Confirmed the project targets Android ARM64 with IL2CPP and added Git ignore rules for local signing keys.

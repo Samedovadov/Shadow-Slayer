@@ -8,6 +8,7 @@ public class BossProjectails : MonoBehaviour
     public float lifetime = 5f;
 
     private Rigidbody2D rb;
+    private bool destroyed;
 
     void Awake()
     {
@@ -24,8 +25,27 @@ public class BossProjectails : MonoBehaviour
         rb.linearVelocity = direction.normalized * speed;
     }
 
+    internal bool TryCut()
+    {
+        if (destroyed)
+            return false;
+
+        Despawn();
+        return true;
+    }
+
+    private void Despawn()
+    {
+        destroyed = true;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+
     void OnTriggerEnter2D(Collider2D other)
     {
+        if (destroyed)
+            return;
+
         if (other.CompareTag("Player"))
         {
             PlayerHealth player =
@@ -36,12 +56,12 @@ public class BossProjectails : MonoBehaviour
                 player.TakeDamage(damage);
             }
 
-            Destroy(gameObject);
+            Despawn();
         }
         else if (other.gameObject.layer ==
                  LayerMask.NameToLayer("Ground"))
         {
-            Destroy(gameObject);
+            Despawn();
         }
     }
 }

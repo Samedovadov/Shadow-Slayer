@@ -81,16 +81,12 @@ public static class SaveSystem
 
     public static void ResetProgress()
     {
-        try
+        SaveData previous = Load();
+        Save(new SaveData
         {
-            if (File.Exists(SavePath))
-                File.Delete(SavePath);
-
-            Debug.Log("Save data deleted.");
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError("Save reset failed: " + e.Message);
-        }
+            musicVolume = previous.musicVolume,
+            sfxVolume = previous.sfxVolume,
+            muteAll = previous.muteAll
+        });
     }
 }

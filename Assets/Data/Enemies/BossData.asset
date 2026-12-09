@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d48b04fee2514834d869948773cb5d3f, type: 3}
   m_Name: BossData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 8
+  maxHealth: 6
   speed: 1.5
   chaseSpeed: 2
   patrolDistance: 0.7
@@ -24,6 +24,8 @@ MonoBehaviour:
   attackDamage: 1
   attackCooldown: 1.2
   projectileSpeed: 6
+  projectileDamage: 1
+  projectileLifetime: 5
   chargeSpeed: 9
   waypointTolerance: 0.15
   detectionHeight: 1.5
@@ -34,3 +36,6 @@ MonoBehaviour:
   attackDuration: 0.8
   shotDelay: 0.4
   cooldownTime: 1.2
+  skeletonWindUpTime: 0.5
+  skeletonAttackDuration: 0.75
+  hitDelay: 0.375

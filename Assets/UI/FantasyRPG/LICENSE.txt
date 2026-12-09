@@ -1,0 +1,21 @@
+FANTASY RPG UI PACK - LICENSE
+Copyright (c) 2026 Kerem Bolek
+
+YOU MAY
+- Use the graphics, icons, cursors and the Emberkeep Pixel font in
+  unlimited personal and commercial projects (games, apps, prototypes,
+  game jams, videos, streams).
+- Edit, recolour, resize and combine them.
+- Ship them inside your compiled or packaged project.
+- Use and edit the included Godot themes and Unity script.
+
+YOU MAY NOT
+- Resell, share or redistribute the files, edited or not, as standalone
+  files or as part of another asset pack, template, UI kit or font.
+- Claim the graphics or the font as your own original work.
+- Use the files to train or fine-tune AI models.
+
+Credit is appreciated but not required:
+  "UI by Kerem Bolek - kerembolek.itch.io"
+
+THE FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

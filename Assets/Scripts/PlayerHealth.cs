@@ -2,6 +2,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using TMPro;
 
 public class PlayerHealth : MonoBehaviour
@@ -10,8 +11,10 @@ public class PlayerHealth : MonoBehaviour
     public int hp = 3;
     public float fallLimit = -8f;
     public TMP_Text healthText;
+    [SerializeField] private Image heartIcon;
 
     public int HP => hp;
+    public bool CanHeal => hp > 0 && hp < MaxHealth;
 
     [Header("Audio")]
     public AudioClip hurtSound;
@@ -23,6 +26,11 @@ public class PlayerHealth : MonoBehaviour
     private SpriteRenderer sr;
     private AudioSource audioSource;
     private PlayerData playerData;
+    private Color heartColor;
+    private Vector3 heartScale;
+    private float heartFlashEndsAt;
+
+    private const float HeartFlashDuration = 0.24f;
 
     private int MaxHealth => playerData != null
         ? Mathf.Max(1, playerData.maxHealth)
@@ -32,6 +40,11 @@ public class PlayerHealth : MonoBehaviour
     {
         sr = GetComponent<SpriteRenderer>();
         audioSource = GetComponent<AudioSource>();
+        if (heartIcon != null)
+        {
+            heartColor = heartIcon.color;
+            heartScale = heartIcon.rectTransform.localScale;
+        }
 
         PlayerMovement movement = GetComponent<PlayerMovement>();
 
@@ -88,6 +101,15 @@ public class PlayerHealth : MonoBehaviour
 
     void Update()
     {
+        if (heartFlashEndsAt > 0f)
+        {
+            float strength = Mathf.Clamp01((heartFlashEndsAt - Time.unscaledTime) / HeartFlashDuration);
+            SetHeartFlash(strength);
+
+            if (strength <= 0f)
+                heartFlashEndsAt = 0f;
+        }
+
         if (!isRestarting && transform.position.y < fallLimit)
         {
             RestartLevel();
@@ -99,8 +121,9 @@ public class PlayerHealth : MonoBehaviour
         if (invincible || isRestarting || damage <= 0)
             return;
 
-        hp -= damage;
+        hp = Mathf.Max(0, hp - damage);
         UpdateHealthUI();
+        PlayDamageFeedback();
 
         if (audioSource != null && hurtSound != null)
         {
@@ -115,6 +138,25 @@ public class PlayerHealth : MonoBehaviour
 
         SavePlayerData();
         StartCoroutine(Blink());
+    }
+
+    private void PlayDamageFeedback()
+    {
+        if (heartIcon != null)
+        {
+            heartFlashEndsAt = Time.unscaledTime + HeartFlashDuration;
+            SetHeartFlash(1f);
+        }
+
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        Handheld.Vibrate();
+#endif
+    }
+
+    private void SetHeartFlash(float strength)
+    {
+        heartIcon.color = Color.Lerp(heartColor, new Color(1f, 0.45f, 0.45f, heartColor.a), strength);
+        heartIcon.rectTransform.localScale = heartScale * (1f + 0.28f * strength);
     }
 
     IEnumerator Blink()
@@ -170,7 +212,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (healthText != null)
         {
-            healthText.text = "HP: " + hp + "/" + MaxHealth;
+            healthText.text = hp + "/" + MaxHealth;
         }
     }
 

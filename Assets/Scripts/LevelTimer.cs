@@ -12,6 +12,7 @@ public class LevelTimer : MonoBehaviour
     public TMP_Text timerText;
 
     private float remainingTime;
+    private int displayedSeconds = -1;
     private bool timeIsOver = false;
 
     void Start()
@@ -66,13 +67,11 @@ public class LevelTimer : MonoBehaviour
         if (timerText == null)
             return;
 
-        int minutes = Mathf.FloorToInt(remainingTime / 60);
-        int seconds = Mathf.FloorToInt(remainingTime % 60);
+        int totalSeconds = Mathf.FloorToInt(remainingTime);
+        if (totalSeconds == displayedSeconds)
+            return;
 
-        timerText.text = string.Format(
-            "{0:00}:{1:00}",
-            minutes,
-            seconds
-        );
+        displayedSeconds = totalSeconds;
+        timerText.text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
     }
 }

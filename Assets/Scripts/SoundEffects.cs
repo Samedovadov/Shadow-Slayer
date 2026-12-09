@@ -13,7 +13,9 @@ public sealed class SoundEffects : MonoBehaviour
         Death,
         Click,
         Win,
-        Lose
+        Lose,
+        PortalOpen,
+        ProjectileCut
     }
 
     private const int SampleRate = 22050;
@@ -150,6 +152,8 @@ public sealed class SoundEffects : MonoBehaviour
             Cue.Death => (420f, 75f, 0.42f),
             Cue.Click => (1050f, 700f, 0.055f),
             Cue.Win => (440f, 880f, 0.65f),
+            Cue.PortalOpen => (520f, 1040f, 0.24f),
+            Cue.ProjectileCut => (1550f, 580f, 0.11f),
             _ => (280f, 105f, 0.65f)
         };
 

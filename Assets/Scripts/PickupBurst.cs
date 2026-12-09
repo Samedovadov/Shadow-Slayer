@@ -9,6 +9,14 @@ internal static class PickupBurst
 
         SpriteRenderer sprite = pickup.GetComponentInChildren<SpriteRenderer>();
         Vector3 position = sprite != null ? sprite.bounds.center : pickup.transform.position;
+        Play(prefab, position, sprite, color);
+    }
+
+    public static void Play(ParticleSystem prefab, Vector3 position, SpriteRenderer sprite, Color color)
+    {
+        if (prefab == null)
+            return;
+
         ParticleSystem burst = Object.Instantiate(prefab, position, Quaternion.identity);
 
         if (sprite != null)

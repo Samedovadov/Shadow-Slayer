@@ -26,10 +26,10 @@ public class SaveOnPause : MonoBehaviour
         PlayerMovement playerMovement =
             FindFirstObjectByType<PlayerMovement>();
 
-        if (playerHealth != null)
+        if (playerHealth != null && playerHealth.gameObject.scene.name == data.currentLevelScene)
             data.savedHealth = playerHealth.HP;
 
-        if (playerMovement != null)
+        if (playerMovement != null && playerMovement.gameObject.scene.name == data.currentLevelScene)
             data.savedCrystals = playerMovement.Crystals;
 
         SaveSystem.Save(data);

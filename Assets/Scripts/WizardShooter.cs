@@ -1,5 +1,7 @@
 
 using UnityEngine;
+using Unity.Profiling;
+using UnityEngine.Pool;
 
 public class WizardShooter : MonoBehaviour
 {
@@ -32,6 +34,8 @@ public class WizardShooter : MonoBehaviour
     private float stateTimer;
     private bool hasShot;
     private float firePointOffsetX;
+    private ObjectPool<WizardProjectile> projectilePool;
+    private static readonly ProfilerMarker SpawnProjectileMarker = new("WizardShooter.SpawnProjectile");
 
     void Start()
     {
@@ -67,6 +71,39 @@ public class WizardShooter : MonoBehaviour
 
         if (firePoint == null)
             Debug.LogWarning("Wizard: FirePoint not assigned!");
+
+        if (projectilePrefab != null && projectilePrefab.TryGetComponent(out WizardProjectile template))
+        {
+            projectilePool = new ObjectPool<WizardProjectile>(
+                () =>
+                {
+                    WizardProjectile projectile = Instantiate(template);
+                    projectile.gameObject.SetActive(false);
+                    return projectile;
+                },
+                actionOnRelease: projectile => projectile.gameObject.SetActive(false),
+                actionOnDestroy: projectile =>
+                {
+                    if (projectile != null)
+                        Destroy(projectile.gameObject);
+                }
+            );
+            projectilePool.Release(projectilePool.Get());
+        }
+        else if (projectilePrefab != null)
+        {
+            Debug.LogError("Wizard projectile prefab is missing WizardProjectile.", this);
+        }
+    }
+
+    void OnDestroy()
+    {
+        projectilePool?.Dispose();
+    }
+
+    internal void ReleaseProjectile(WizardProjectile projectile)
+    {
+        projectilePool.Release(projectile);
     }
 
     void Update()
@@ -205,39 +242,23 @@ public class WizardShooter : MonoBehaviour
 
     void Shoot()
     {
-        if (projectilePrefab == null || firePoint == null)
+        if (projectilePool == null || firePoint == null)
             return;
-
-        GameObject projectile = Instantiate(
-            projectilePrefab,
-            firePoint.position,
-            Quaternion.identity
-        );
-
-        WizardProjectile projectileScript =
-            projectile.GetComponent<WizardProjectile>();
-
-        if (projectileScript != null)
-        {
-            projectileScript.Initialize(
-                enemyData.projectileDamage,
-                enemyData.projectileLifetime
-            );
-        }
 
         Vector2 direction =
             ((Vector2)player.position + Vector2.up * 0.2f
             - (Vector2)firePoint.position).normalized;
 
-        projectile.transform.up = direction;
-
-        Rigidbody2D projectileRb =
-            projectile.GetComponent<Rigidbody2D>();
-
-        if (projectileRb != null)
+        using (SpawnProjectileMarker.Auto())
         {
-            projectileRb.linearVelocity =
-                direction * enemyData.projectileSpeed;
+            projectilePool.Get().Launch(
+                this,
+                firePoint.position,
+                direction,
+                enemyData.projectileSpeed,
+                enemyData.projectileDamage,
+                enemyData.projectileLifetime
+            );
         }
 
         Debug.Log("Wizard fired a projectile!");

@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
+using TMPro;
 
 public class MenuAudioSettings : MonoBehaviour
 {
@@ -30,9 +31,33 @@ public class MenuAudioSettings : MonoBehaviour
         muteToggle.onValueChanged.AddListener(OnMuteChanged);
 
         ApplyVolume();
+        AddLanguageButton();
 
         mainMenuContent.SetActive(true);
         settingsPanel.SetActive(false);
+    }
+
+    private void AddLanguageButton()
+    {
+        Button back = settingsPanel.transform.Find("BackButton").GetComponent<Button>();
+        Button language = Instantiate(back, back.transform.parent);
+        language.name = "LanguageButton";
+        language.onClick = new Button.ButtonClickedEvent();
+
+        RectTransform backRect = (RectTransform)back.transform;
+        RectTransform languageRect = (RectTransform)language.transform;
+        backRect.anchoredPosition += Vector2.left * 150f;
+        backRect.sizeDelta = new Vector2(220f, backRect.sizeDelta.y);
+        languageRect.anchoredPosition += Vector2.right * 130f;
+        languageRect.sizeDelta = new Vector2(290f, languageRect.sizeDelta.y);
+
+        TMP_Text label = language.GetComponentInChildren<TMP_Text>(true);
+        label.text = GameLanguage.SelectionLabel;
+        language.onClick.AddListener(() =>
+        {
+            GameLanguage.SelectNext();
+            label.text = GameLanguage.SelectionLabel;
+        });
     }
 
     void OnVolumeChanged(float value)

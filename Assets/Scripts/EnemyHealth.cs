@@ -24,6 +24,7 @@ public class EnemyHealth : MonoBehaviour
     private Coroutine hitFlash;
 
     private int currentHealth;
+    public bool IsDefeated => currentHealth <= 0;
     private SpriteRenderer sr;
     private Animator animator;
 
@@ -146,7 +147,7 @@ public class EnemyHealth : MonoBehaviour
     {
         Vector3 position = new Vector3(hitPosition.x, hitPosition.y, transform.position.z);
         Vector2 direction = hitDirection.x < 0 ? Vector2.left : Vector2.right;
-        ParticleSystem sparks = Instantiate(hitBurstPrefab, position, Quaternion.identity);
+        ParticleSystem sparks = Instantiate(hitBurstPrefab, position + (Vector3)direction * 0.18f, Quaternion.identity);
         ParticleSystemRenderer sparkRenderer = sparks.GetComponent<ParticleSystemRenderer>();
 
         if (sr != null)
@@ -161,11 +162,11 @@ public class EnemyHealth : MonoBehaviour
             Vector3 velocity = Quaternion.Euler(0, 0, angle) * direction;
             var spark = new ParticleSystem.EmitParams
             {
-                velocity = velocity * Random.Range(2f, 3.5f),
-                startSize3D = new Vector3(0.15f, 0.035f, 0.035f),
+                velocity = velocity * Random.Range(2.5f, 4f),
+                startSize3D = new Vector3(0.19f, 0.05f, 0.05f),
                 rotation = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg,
-                startLifetime = Random.Range(0.13f, 0.2f),
-                startColor = new Color32(255, 184, 77, 255)
+                startLifetime = Random.Range(0.19f, 0.24f),
+                startColor = new Color32(255, 144, 42, 255)
             };
             sparks.Emit(spark, 1);
         }
@@ -191,6 +192,9 @@ public class EnemyHealth : MonoBehaviour
             filterMode = FilterMode.Point
         };
         var pixels = new Color32[size * size];
+        var rim = new Color32(66, 27, 25, 255);
+        var orange = new Color32(255, 121, 30, 255);
+        var core = new Color32(255, 194, 74, 255);
 
         for (int y = 0; y < size; y++)
         {
@@ -201,7 +205,22 @@ public class EnemyHealth : MonoBehaviour
                 if (horizontal + vertical <= center && Mathf.Min(horizontal, vertical) <= 2 &&
                     horizontal + 2 * vertical <= 11 && 2 * horizontal + vertical <= 11)
                 {
-                    pixels[y * size + x] = new Color32(255, 255, 255, 255);
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int borderX = x + dx;
+                            int borderY = y + dy;
+                            if (borderX < 0 || borderX >= size || borderY < 0 || borderY >= size)
+                                continue;
+
+                            int index = borderY * size + borderX;
+                            if (pixels[index].a == 0)
+                                pixels[index] = rim;
+                        }
+                    }
+
+                    pixels[y * size + x] = horizontal + vertical <= 2 ? core : orange;
                 }
             }
         }
